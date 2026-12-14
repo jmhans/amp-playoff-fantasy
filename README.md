@@ -4,19 +4,20 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 JB was here
 
-First, run the development server:
+This game is served under the actfansports hub at `/playoffs` (`basePath`; see
+[jmhans/actfansport](https://github.com/jmhans/actfansport)). Login and logout live on the hub, so run
+both locally:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# in actfansports/hub
+npm run dev                  # hub on :3000
+# here
+npm run dev -- -p 3002       # this game on :3002
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open [http://localhost:3000/playoffs](http://localhost:3000/playoffs). `.env.local` needs the dev
+database (never production), `APP_BASE_URL=http://localhost:3000`, the hub's `AUTH0_SECRET`, and
+`NEXT_PUBLIC_GAMES_ON_HUB=f1,playoffs`.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

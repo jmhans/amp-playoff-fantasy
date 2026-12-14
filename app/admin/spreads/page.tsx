@@ -3,12 +3,13 @@ import { redirect } from 'next/navigation';
 import { isAdmin } from '@/app/lib/auth-utils';
 import SpreadsManager from './SpreadsManager';
 import HomeButton from '@/app/ui/home-button';
+import { loginUrl } from '@actfan/shared/paths';
 
 export default async function SpreadsPage() {
   const session = await auth0.getSession();
   
   if (!session?.user) {
-    redirect('/auth/login');
+    redirect(loginUrl('/admin/spreads'));
   }
 
   if (!isAdmin(session.user)) {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/app/lib/db';
 import { games, seasons } from '@/app/lib/db/schema';
 import { eq } from 'drizzle-orm';
+import { withBasePath } from '@actfan/shared/paths';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60; // Allow up to 60 seconds for execution
@@ -44,7 +45,7 @@ export async function GET(request: NextRequest) {
     for (const week of weeks) {
       console.log(`[Cron] Updating week ${week}...`);
       
-      const response = await fetch(`${process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000'}/api/stats/update`, {
+      const response = await fetch(`${process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3002'}${withBasePath('/api/stats/update')}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

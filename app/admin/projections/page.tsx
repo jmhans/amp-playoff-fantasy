@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { lusitana } from '@/app/ui/fonts';
+import { withBasePath } from '@actfan/shared/paths';
 
 export default function ProjectionsManualUpload() {
   const [projectionsText, setProjectionsText] = useState('');
@@ -17,7 +18,7 @@ export default function ProjectionsManualUpload() {
       // Expected CSV format: PlayerName,Team,Position,ProjectedPoints
       // Or JSON: [{"name": "Patrick Mahomes", "team": "KC", "position": "QB", "projected": 24.5}]
       
-      const response = await fetch('/api/projections/manual-upload', {
+      const response = await fetch(withBasePath('/api/projections/manual-upload'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ data: projectionsText }),
@@ -87,7 +88,7 @@ export default function ProjectionsManualUpload() {
         <div className="mt-6 rounded-lg bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-400 p-4">
           <h2 className="font-semibold text-yellow-900 dark:text-yellow-100 mb-2">💡 Alternative: Auto-Calculate</h2>
           <p className="text-sm text-yellow-900 dark:text-yellow-100">
-            Or use <a href="/api/projections/calculate" className="underline">automated calculation</a> based on 2024 regular season averages.
+            Or use <a href={withBasePath("/api/projections/calculate")} className="underline">automated calculation</a> based on 2024 regular season averages.
           </p>
         </div>
       </div>

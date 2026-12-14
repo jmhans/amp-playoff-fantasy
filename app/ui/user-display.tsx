@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { LOGOUT_HREF, loginHref } from '@actfan/shared/paths';
 import { useUser } from '@auth0/nextjs-auth0/client';
 import { getParticipantsByAuth0Id } from '@/app/lib/actions';
 
@@ -12,6 +13,9 @@ interface Participant {
 
 export default function UserDisplay() {
   const { user, isLoading } = useUser();
+  // Login/logout live on the actfansports hub, so these are plain <a> links. usePathname() is
+  // without this app's /playoffs basePath; loginHref() adds it back for the return trip.
+  const pathname = usePathname();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [participants, setParticipants] = useState<Participant[]>([]);
 
@@ -36,7 +40,7 @@ export default function UserDisplay() {
             {userName}
           </span>
           <a
-            href="/auth/logout"
+            href={LOGOUT_HREF}
             className="flex h-10 items-center rounded-lg bg-gray-600 px-4 text-sm font-medium text-white transition-colors hover:bg-gray-500"
           >
             Logout
@@ -88,7 +92,7 @@ export default function UserDisplay() {
                 )}
                 
                 <a
-                  href="/auth/logout"
+                  href={LOGOUT_HREF}
                   className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                 >
                   Logout
@@ -103,7 +107,7 @@ export default function UserDisplay() {
 
   return (
     <a
-      href="/auth/login"
+      href={loginHref(pathname)}
       className="flex h-10 items-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-500"
     >
       Login

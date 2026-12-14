@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { withBasePath } from '@actfan/shared/paths';
 
 export default function StatsUpdater() {
   const [loading, setLoading] = useState(false);
@@ -13,7 +14,7 @@ export default function StatsUpdater() {
     setResult(null);
 
     try {
-      const response = await fetch('/api/stats/update', {
+      const response = await fetch(withBasePath('/api/stats/update'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

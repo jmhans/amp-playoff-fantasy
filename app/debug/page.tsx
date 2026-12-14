@@ -2,6 +2,7 @@
 
 import { useUser } from '@auth0/nextjs-auth0/client';
 import Link from 'next/link';
+import { loginHref } from '@actfan/shared/paths';
 
 export default function DebugPage() {
   const { user, isLoading } = useUser();
@@ -14,7 +15,7 @@ export default function DebugPage() {
     return (
       <div className="p-6">
         <p>Not logged in</p>
-        <a href="/auth/login" className="text-blue-600">Login</a>
+        <a href={loginHref("/debug")} className="text-blue-600">Login</a>
       </div>
     );
   }

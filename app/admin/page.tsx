@@ -4,12 +4,13 @@ import { redirect } from 'next/navigation';
 import { lusitana } from '@/app/ui/fonts';
 import { isAdmin } from '@/app/lib/auth-utils';
 import HomeButton from '@/app/ui/home-button';
+import { loginUrl } from '@actfan/shared/paths';
 
 export default async function AdminPage() {
   const session = await auth0.getSession();
   
   if (!session?.user) {
-    redirect('/auth/login');
+    redirect(loginUrl('/admin'));
   }
 
   const userIsAdmin = isAdmin(session.user);

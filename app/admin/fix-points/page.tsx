@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { withBasePath } from '@actfan/shared/paths';
 
 export default function FixTeamPointsPage() {
   const [isFixing, setIsFixing] = useState(false);
@@ -11,7 +12,7 @@ export default function FixTeamPointsPage() {
     setResult(null);
     
     try {
-      const response = await fetch('/api/stats/fix-team-points', {
+      const response = await fetch(withBasePath('/api/stats/fix-team-points'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ seasonId: 1, week: 2 }),

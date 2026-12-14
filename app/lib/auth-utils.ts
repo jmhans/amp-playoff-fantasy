@@ -1,8 +1,6 @@
+import { isGameAdmin } from '@actfan/shared/roles';
+
+/** Playoff Fantasy admin (role fpf_admin) — admins are per game on actfansports. */
 export function isAdmin(user: Record<string, unknown> | undefined): boolean {
-  if (!user) return false;
-  
-  // Check the FantasyPlayoffs namespace (shared Auth0 app)
-  const roles = user['https://fantasyplayofffootball.vercel.app/roles'] as string[] | undefined;
-  
-  return roles?.includes('fpf_admin') || false;
+  return isGameAdmin(user, 'playoffs');
 }

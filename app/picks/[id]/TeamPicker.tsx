@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import { withBasePath } from '@actfan/shared/paths';
 
 interface Game {
   id: number;
@@ -29,7 +30,7 @@ export default function TeamPicker({ seasonId, week, currentSelection, onSelect,
   useEffect(() => {
     const fetchGames = async () => {
       try {
-        const response = await fetch(`/api/games?seasonId=${seasonId}&week=${week}`);
+        const response = await fetch(withBasePath(`/api/games?seasonId=${seasonId}&week=${week}`));
         const data = await response.json();
         setGames(data.games || []);
       } catch (error) {

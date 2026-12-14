@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import PicksClientWrapper from './PicksClientWrapper';
 import { isAdmin } from '@/app/lib/auth-utils';
+import { loginUrl } from '@actfan/shared/paths';
 
 interface Props {
   params: Promise<{
@@ -13,12 +14,12 @@ interface Props {
 
 export default async function PicksPage({ params }: Props) {
   const session = await auth0.getSession();
-  
+  const { id } = await params;
+
   if (!session?.user) {
-    redirect('/auth/login');
+    redirect(loginUrl(`/picks/${id}`));
   }
 
-  const { id } = await params;
   const participantId = parseInt(id);
   const participant = await getParticipantById(participantId);
   const season = await getOrCreateActiveSeason();

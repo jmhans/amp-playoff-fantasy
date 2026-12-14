@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { withBasePath } from '@actfan/shared/paths';
 
 interface StatsRefreshProps {
   seasonId: number;
@@ -17,7 +18,7 @@ export default function StatsRefresh({ seasonId, week, isAdmin = false }: StatsR
   // Fetch last update time
   const fetchLastUpdate = async () => {
     try {
-      const response = await fetch('/api/stats/last-update');
+      const response = await fetch(withBasePath('/api/stats/last-update'));
       const data = await response.json();
       setLastUpdated(data.lastUpdated);
       setCanRefresh(data.canRefresh);
@@ -71,7 +72,7 @@ export default function StatsRefresh({ seasonId, week, isAdmin = false }: StatsR
 
     setIsRefreshing(true);
     try {
-      const response = await fetch('/api/stats/update', {
+      const response = await fetch(withBasePath('/api/stats/update'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ seasonId, week }),

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { withBasePath } from '@actfan/shared/paths';
 
 interface Game {
   id?: number;
@@ -28,7 +29,7 @@ export default function SpreadsManager() {
     setLoading(true);
     setMessage(null);
     try {
-      const response = await fetch(`/api/admin/spreads?week=${selectedWeek}`);
+      const response = await fetch(withBasePath(`/api/admin/spreads?week=${selectedWeek}`));
       if (!response.ok) throw new Error('Failed to load games');
       const data = await response.json();
       setSpreadsData(data);
@@ -65,7 +66,7 @@ export default function SpreadsManager() {
     setSaving(true);
     setMessage(null);
     try {
-      const response = await fetch('/api/admin/spreads', {
+      const response = await fetch(withBasePath('/api/admin/spreads'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
