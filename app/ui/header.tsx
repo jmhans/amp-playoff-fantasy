@@ -1,90 +1,36 @@
 'use client';
 
-import { useState } from 'react';
-import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { useUser } from '@auth0/nextjs-auth0/client';
+import { GameBar, type GameBarLink } from '@actfan/shared/game-bar';
 import { isAdmin } from '@/app/lib/auth-utils';
-import UserDisplay from './user-display';
+import { getParticipantsByAuth0Id } from '@/app/lib/actions';
 import { lusitana } from '@/app/ui/fonts';
 
+// Playoff Fantasy's nav strip under the site header. Login/logout and the user's name are in the
+// site header; the user's own teams get links here.
 export default function Header() {
   const { user } = useUser();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [myTeams, setMyTeams] = useState<{ id: number; name: string }[]>([]);
+
+  useEffect(() => {
+    if (user?.sub) getParticipantsByAuth0Id(user.sub).then(setMyTeams);
+  }, [user?.sub]);
+
+  const links: GameBarLink[] = [
+    { href: '/participants', label: 'Participants' },
+    { href: '/participants/weekly-lineup', label: 'Current Week' },
+    { href: '/stats', label: 'Player Stats' },
+    ...myTeams.map((t) => ({ href: `/picks/${t.id}`, label: myTeams.length === 1 ? 'My Team' : t.name })),
+    ...(user && isAdmin(user) ? [{ href: '/admin', label: 'Admin' }] : []),
+  ];
 
   return (
-    <div className="flex h-20 shrink-0 items-center justify-between rounded-lg bg-orange-500 dark:bg-orange-600 px-4 md:h-24 mb-6">
-      <Link href="/participants">
-        <h1 className={`${lusitana.className} text-white text-2xl md:text-4xl hover:text-orange-100 transition-colors cursor-pointer`}>
-          AMP Playoff Fantasy
-        </h1>
-      </Link>
-      
-      {/* Navigation - Same for all screens */}
-      <div className="flex items-center gap-2">
-        <UserDisplay />
-        <div className="relative">
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-600 hover:bg-orange-700 transition-colors"
-            aria-label="Menu"
-          >
-            <svg
-              className="h-6 w-6 text-white"
-              fill="none"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path d="M4 6h16M4 12h16M4 18h16"></path>
-            </svg>
-          </button>
-          
-          {menuOpen && (
-            <>
-              <div 
-                className="fixed inset-0 z-10" 
-                onClick={() => setMenuOpen(false)}
-              />
-              <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white dark:bg-gray-800 ring-1 ring-black dark:ring-gray-700 ring-opacity-5 z-20">
-                <div className="py-1" role="menu">
-                  <Link
-                    href="/participants"
-                    className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    Participants
-                  </Link>
-                  <Link
-                    href="/participants/weekly-lineup"
-                    className="block px-4 py-2 text-sm text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-900"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    Current Week
-                  </Link>
-                  <Link
-                    href="/stats"
-                    className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    Player Stats
-                  </Link>
-                  {user && isAdmin(user) && (
-                    <Link
-                      href="/admin"
-                      className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      Admin
-                    </Link>
-                  )}
-                </div>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-    </div>
+    <GameBar
+      title={<span className={lusitana.className}>AMP Playoff Fantasy</span>}
+      home="/participants"
+      color="#f97316"
+      links={links}
+    />
   );
 }

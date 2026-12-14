@@ -14,7 +14,7 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
-    "@actfan/shared": "github:jmhans/actfansport#v0.2.1",
+    "@actfan/shared": "github:jmhans/actfansport#v0.3.0",
     "@auth0/nextjs-auth0": "^4.14.0",
     "@neondatabase/serverless": "^1.0.2",
     "dotenv": "^17.2.3",

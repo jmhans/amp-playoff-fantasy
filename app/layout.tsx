@@ -34,9 +34,9 @@ export default async function RootLayout({
       >
         <ActfanHeader game="playoffs" user={session?.user} />
         <Auth0Provider>
+          <Header />
           <div className="min-h-screen bg-white dark:bg-gray-900">
             <div className="p-6">
-              <Header />
               {children}
             </div>
           </div>
