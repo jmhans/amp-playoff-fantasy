@@ -12,6 +12,9 @@ export function databaseUrl(): string {
   if (!url) {
     throw new Error('Database URL not found. Set POSTGRES_URL (or AMP_PLAYOFF_POSTGRES_URL).');
   }
+  if (process.env.VERCEL_ENV !== 'production' && new URL(url).hostname.startsWith('ep-shiny-dew')) {
+    throw new Error('Refusing to connect to the production database outside a Production deployment.');
+  }
   return url;
 }
 
