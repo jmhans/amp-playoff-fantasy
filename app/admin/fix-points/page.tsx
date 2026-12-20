@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { withBasePath } from '@actfan/shared/paths';
+import AdminHeader from '../AdminHeader';
 
 export default function FixTeamPointsPage() {
   const [isFixing, setIsFixing] = useState(false);
@@ -30,11 +31,9 @@ export default function FixTeamPointsPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-2xl">
+    <main className="max-w-2xl">
+      <AdminHeader title="Fix Team Points" />
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-        <h1 className="text-2xl font-bold mb-4 text-gray-900 dark:text-white">
-          🔧 Fix Team Spread Points
-        </h1>
         
         <div className="mb-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-400 rounded">
           <p className="text-sm text-yellow-800 dark:text-yellow-200">
@@ -118,15 +117,7 @@ export default function FixTeamPointsPage() {
           </ol>
         </div>
 
-        <div className="mt-4">
-          <a
-            href="/admin"
-            className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            ← Back to Admin
-          </a>
-        </div>
       </div>
-    </div>
+    </main>
   );
 }

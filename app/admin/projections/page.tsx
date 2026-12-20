@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { lusitana } from '@/app/ui/fonts';
+import AdminHeader from '../AdminHeader';
 import { withBasePath } from '@actfan/shared/paths';
 
 export default function ProjectionsManualUpload() {
@@ -39,13 +39,28 @@ export default function ProjectionsManualUpload() {
     }
   };
 
+  const [calculating, setCalculating] = useState(false);
+  const handleAutoCalculate = async () => {
+    setCalculating(true);
+    setMessage('Calculating projections from ESPN…');
+    try {
+      const response = await fetch(withBasePath('/api/projections/calculate'), { method: 'POST' });
+      const result = await response.json();
+      setMessage(
+        result.success
+          ? `✅ Calculated projections: ${result.updated} updated, ${result.skipped} skipped (of ${result.total}).`
+          : `❌ Error: ${result.error}${result.details ? ` (${result.details})` : ''}`,
+      );
+    } catch (error) {
+      setMessage(`❌ Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      setCalculating(false);
+    }
+  };
+
   return (
-    <main className="flex min-h-screen flex-col p-6">
-      <div className="flex h-20 shrink-0 items-end rounded-lg bg-blue-600 p-4 mb-8">
-        <h1 className={`${lusitana.className} text-white text-3xl md:text-5xl`}>
-          Manual Projections Upload
-        </h1>
-      </div>
+    <main>
+      <AdminHeader title="Manage Projections" description="Projected points shown in the player picker." />
 
       <div className="max-w-4xl">
         <div className="mb-6 rounded-lg bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 p-4">
@@ -87,9 +102,17 @@ export default function ProjectionsManualUpload() {
 
         <div className="mt-6 rounded-lg bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-400 p-4">
           <h2 className="font-semibold text-yellow-900 dark:text-yellow-100 mb-2">💡 Alternative: Auto-Calculate</h2>
-          <p className="text-sm text-yellow-900 dark:text-yellow-100">
-            Or use <a href={withBasePath("/api/projections/calculate")} className="underline">automated calculation</a> based on the active season's regular-season averages.
+          <p className="text-sm text-yellow-900 dark:text-yellow-100 mb-3">
+            Or calculate projections automatically from the active season&apos;s regular-season averages on ESPN. This runs
+            through every player and can take a few minutes.
           </p>
+          <button
+            onClick={handleAutoCalculate}
+            disabled={calculating}
+            className="rounded-lg bg-yellow-600 px-4 py-2 text-sm font-medium text-white hover:bg-yellow-700 disabled:opacity-50"
+          >
+            {calculating ? 'Calculating…' : 'Auto-calculate projections'}
+          </button>
         </div>
       </div>
     </main>
