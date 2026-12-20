@@ -14,7 +14,7 @@ const NFL_TEAMS = [
 
 const POSITIONS = ['QB', 'RB', 'WR', 'TE'];
 
-export default function SyncPlayersPage() {
+export default function SyncPlayersPage({ playoffTeams = [] }: { playoffTeams?: string[] }) {
   const [selectedTeams, setSelectedTeams] = useState<Set<string>>(new Set());
   const [selectedPositions, setSelectedPositions] = useState<Set<string>>(new Set(['QB', 'RB', 'WR', 'TE']));
   const [importing, setImporting] = useState(false);
@@ -102,7 +102,8 @@ export default function SyncPlayersPage() {
         <div className="mb-6 rounded-lg bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 p-4">
           <h2 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">📋 Instructions</h2>
           <ul className="text-sm text-blue-900 dark:text-blue-100 space-y-1">
-            <li>• Select the NFL teams you want to import players from (playoff teams)</li>
+            <li>• Select the 14 playoff teams. Once Wild Card games are loaded under Manage Spreads, one click selects those 12; add the two #1 seeds (bye week) by hand</li>
+            <li>• Players no longer on a selected team's roster are marked FA, so they can't be picked</li>
             <li>• Choose which positions to import (QB, RB, WR, TE)</li>
             <li>• Click Import to fetch players from ESPN and save to database</li>
           </ul>
@@ -136,6 +137,16 @@ export default function SyncPlayersPage() {
               Select Teams ({selectedTeams.size} selected)
             </h2>
             <div className="flex gap-2">
+              {playoffTeams.length > 0 && (
+                <button
+                  onClick={() => setSelectedTeams(new Set(playoffTeams))}
+                  disabled={importing}
+                  className="px-3 py-1 text-sm rounded-lg bg-orange-500 text-white hover:bg-orange-600 disabled:opacity-50"
+                  title="Teams in the active season's loaded games. Wild Card weekend leaves out the two #1 seeds (bye): tick those by hand."
+                >
+                  Select teams in this season’s games ({playoffTeams.length})
+                </button>
+              )}
               <button
                 onClick={selectAllTeams}
                 disabled={importing}

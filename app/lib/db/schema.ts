@@ -16,9 +16,13 @@ export const players = ampPlayoffsSchema.table('players', {
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
 
-// Participants table
+// Participants table: one row per entry (team) per season. A login can own several entries in a
+// season, and gets new rows each season it joins; past seasons keep their own rows untouched.
 export const participants = ampPlayoffsSchema.table('participants', {
   id: serial('id').primaryKey(),
+  seasonId: integer('season_id')
+    .notNull()
+    .references(() => seasons.id, { onDelete: 'cascade' }),
   name: text('name').notNull(),
   email: text('email'),
   auth0Id: text('auth0_id'),
@@ -45,7 +49,7 @@ export const games = ampPlayoffsSchema.table('games', {
   week: integer('week').notNull(),
   homeTeam: text('home_team').notNull(),
   awayTeam: text('away_team').notNull(),
-  spread: real('spread'), // Spread applied to home team (positive = home favored)
+  spread: real('spread'), // The home team's line as a sportsbook shows it: -3 = home favored by 3, +3 = home getting 3. Home covers when (home - away) + spread > 0
   homeScore: integer('home_score'), // Final home team score
   awayScore: integer('away_score'), // Final away team score
   status: text('status'), // Game status from ESPN (e.g., 'STATUS_IN_PROGRESS', 'STATUS_FINAL')

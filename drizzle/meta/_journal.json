@@ -64,6 +64,13 @@
       "when": 1770580959304,
       "tag": "0008_remove_unused_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797797375898,
+      "tag": "0009_participants_season",
+      "breakpoints": true
     }
   ]
 }

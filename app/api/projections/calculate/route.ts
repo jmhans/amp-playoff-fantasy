@@ -2,13 +2,18 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/app/lib/db';
 import { players } from '@/app/lib/db/schema';
 import { eq } from 'drizzle-orm';
+import { getActiveSeason } from '@/app/lib/seasons';
 
 export const dynamic = 'force-dynamic';
 
-// Calculate projections based on 2024 regular season stats from ESPN
+// Projections = per-game fantasy averages from the active season's regular season (ESPN)
 export async function POST(request: NextRequest) {
   try {
     console.log('[Projections] Starting calculation...');
+    const season = await getActiveSeason();
+    if (!season) {
+      return NextResponse.json({ error: 'No active season' }, { status: 400 });
+    }
 
     const { searchParams } = new URL(request.url);
     const playerId = searchParams.get('playerId');
@@ -30,8 +35,8 @@ export async function POST(request: NextRequest) {
       }
 
       try {
-        // Fetch 2024 regular season stats from ESPN
-        const espnUrl = `https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/types/2/athletes/${player.espnId}/statistics/0`;
+        // Fetch this season's regular-season stats from ESPN
+        const espnUrl = `https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/${season.year}/types/2/athletes/${player.espnId}/statistics/0`;
         const response = await fetch(espnUrl);
 
         if (!response.ok) {

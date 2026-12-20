@@ -88,7 +88,7 @@ export default function ProjectionsManualUpload() {
         <div className="mt-6 rounded-lg bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-400 p-4">
           <h2 className="font-semibold text-yellow-900 dark:text-yellow-100 mb-2">💡 Alternative: Auto-Calculate</h2>
           <p className="text-sm text-yellow-900 dark:text-yellow-100">
-            Or use <a href={withBasePath("/api/projections/calculate")} className="underline">automated calculation</a> based on 2024 regular season averages.
+            Or use <a href={withBasePath("/api/projections/calculate")} className="underline">automated calculation</a> based on the active season's regular-season averages.
           </p>
         </div>
       </div>

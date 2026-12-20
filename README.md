@@ -19,6 +19,9 @@ Then open [http://localhost:3000/playoffs](http://localhost:3000/playoffs). `.en
 database (never production), `APP_BASE_URL=http://localhost:3000`, the hub's `AUTH0_SECRET`, and
 `NEXT_PUBLIC_GAMES_ON_HUB=f1,playoffs`.
 
+**New season?** Follow [SEASON_SETUP.md](SEASON_SETUP.md). It covers creating the season, opening
+joining, loading games and spreads, syncing players, and how database migrations reach production.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

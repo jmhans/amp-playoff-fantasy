@@ -6,6 +6,7 @@ import { withBasePath } from '@actfan/shared/paths';
 export default function FixTeamPointsPage() {
   const [isFixing, setIsFixing] = useState(false);
   const [result, setResult] = useState<any>(null);
+  const [week, setWeek] = useState(1);
 
   const handleFix = async () => {
     setIsFixing(true);
@@ -15,7 +16,7 @@ export default function FixTeamPointsPage() {
       const response = await fetch(withBasePath('/api/stats/fix-team-points'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ seasonId: 1, week: 2 }),
+        body: JSON.stringify({ week }),
       });
 
       const data = await response.json();
@@ -41,6 +42,20 @@ export default function FixTeamPointsPage() {
             This fixes the issue where spread points were awarded before games finished.
           </p>
         </div>
+
+        <label className="mb-4 flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+          Week
+          <select
+            value={week}
+            onChange={(e) => setWeek(parseInt(e.target.value))}
+            className="rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-2 py-1"
+          >
+            <option value={1}>1 – Wild Card</option>
+            <option value={2}>2 – Divisional</option>
+            <option value={3}>3 – Conference</option>
+            <option value={5}>5 – Super Bowl</option>
+          </select>
+        </label>
 
         <button
           onClick={handleFix}
@@ -96,7 +111,7 @@ export default function FixTeamPointsPage() {
         <div className="mt-6 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
           <h3 className="font-semibold text-gray-900 dark:text-white mb-2">ℹ️ How it works:</h3>
           <ol className="text-sm text-gray-700 dark:text-gray-300 space-y-1 list-decimal list-inside">
-            <li>Checks all Week 2 games</li>
+            <li>Checks all games in the chosen week of the active season</li>
             <li>Identifies games that aren't final (in progress or scheduled)</li>
             <li>Resets fantasy points to null for TEAM picks in those games</li>
             <li>Points will be correctly calculated when games finish</li>

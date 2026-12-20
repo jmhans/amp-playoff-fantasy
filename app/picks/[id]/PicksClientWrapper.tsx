@@ -13,6 +13,7 @@ interface PicksClientWrapperProps {
   canEdit: boolean;
   isOwner: boolean;
   userIsAdmin: boolean;
+  seasonIsActive: boolean;
   lockTimes: Array<{ week: number; lockTime: string | Date | null }>;
   hidePicksUntilLock: boolean;
 }
@@ -24,6 +25,7 @@ export default function PicksClientWrapper({
   canEdit,
   isOwner,
   userIsAdmin,
+  seasonIsActive,
   lockTimes,
   hidePicksUntilLock,
 }: PicksClientWrapperProps) {
@@ -33,7 +35,7 @@ export default function PicksClientWrapper({
     <>
       {!canEdit && (
         <div className="mb-4 rounded-md bg-yellow-50 dark:bg-yellow-900/20 p-4 text-sm text-yellow-800 dark:text-yellow-200">
-          You are viewing this roster in read-only mode.
+          {seasonIsActive ? 'You are viewing this roster in read-only mode.' : 'This entry is from a past season and is read-only.'}
         </div>
       )}
 
@@ -48,9 +50,9 @@ export default function PicksClientWrapper({
         </div>
       )}
 
-      <CountdownTimer lockTimes={lockTimes} />
+      {seasonIsActive && <CountdownTimer lockTimes={lockTimes} />}
 
-      {isOwner && (
+      {isOwner && seasonIsActive && (
         <HidePicksToggle 
           participantId={participantId} 
           initialValue={hidePicksUntilLock}

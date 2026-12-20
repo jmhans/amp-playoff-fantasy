@@ -7,7 +7,6 @@ export default function StatsUpdater() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
   const [week, setWeek] = useState(1);
-  const [seasonId] = useState(1);
 
   const handleUpdate = async () => {
     setLoading(true);
@@ -19,7 +18,7 @@ export default function StatsUpdater() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ seasonId, week }),
+        body: JSON.stringify({ week }),
       });
 
       const data = await response.json();
