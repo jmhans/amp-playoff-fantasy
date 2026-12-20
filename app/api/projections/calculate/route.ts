@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { sessionIsAdmin } from '@/app/lib/require-admin';
 import { db } from '@/app/lib/db';
 import { players } from '@/app/lib/db/schema';
 import { eq } from 'drizzle-orm';
@@ -8,6 +9,9 @@ export const dynamic = 'force-dynamic';
 
 // Projections = per-game fantasy averages from the active season's regular season (ESPN)
 export async function POST(request: NextRequest) {
+  if (!(await sessionIsAdmin())) {
+    return NextResponse.json({ error: 'Admins only' }, { status: 403 });
+  }
   try {
     console.log('[Projections] Starting calculation...');
     const season = await getActiveSeason();
