@@ -12,7 +12,7 @@ both locally:
 # in actfansports/hub
 npm run dev                  # hub on :3000
 # here
-npm run dev -- -p 3002       # this game on :3002
+npx next dev -p 3002         # this game on :3002 (in PowerShell, `npm run dev -- -p 3002` loses the --)
 ```
 
 Then open [http://localhost:3000/playoffs](http://localhost:3000/playoffs). `.env.local` needs the dev
