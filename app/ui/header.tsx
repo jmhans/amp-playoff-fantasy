@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useUser } from '@auth0/nextjs-auth0/client';
 import { GameBar, type GameBarLink } from '@actfan/shared/game-bar';
 import { isAdmin } from '@/app/lib/auth-utils';
-import { getParticipantsByAuth0Id } from '@/app/lib/actions';
+import { getMyActiveEntries } from '@/app/lib/actions';
 import { lusitana } from '@/app/ui/fonts';
 
 // Playoff Fantasy's nav strip under the site header. Login/logout and the user's name are in the
@@ -14,7 +14,7 @@ export default function Header() {
   const [myTeams, setMyTeams] = useState<{ id: number; name: string }[]>([]);
 
   useEffect(() => {
-    if (user?.sub) getParticipantsByAuth0Id(user.sub).then(setMyTeams);
+    if (user?.sub) getMyActiveEntries().then(setMyTeams);
   }, [user?.sub]);
 
   const links: GameBarLink[] = [

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getActiveSeason } from '@/app/lib/seasons';
 import { db } from '@/app/lib/db';
 import { games, rosterEntries } from '@/app/lib/db/schema';
 import { eq, and, inArray } from 'drizzle-orm';
@@ -6,7 +7,10 @@ import { eq, and, inArray } from 'drizzle-orm';
 // One-time fix to reset team fantasy points for non-final games
 export async function POST(request: NextRequest) {
   try {
-    const { seasonId, week } = await request.json();
+    const body = await request.json();
+    const week = body.week;
+    // Admin tools send only the week; the cron and the standings refresh name the season.
+    const seasonId: number | undefined = body.seasonId ?? (await getActiveSeason())?.id;
     
     if (!seasonId || !week) {
       return NextResponse.json({ error: 'Missing seasonId or week' }, { status: 400 });

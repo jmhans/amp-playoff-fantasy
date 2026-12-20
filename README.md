@@ -12,12 +12,15 @@ both locally:
 # in actfansports/hub
 npm run dev                  # hub on :3000
 # here
-npm run dev -- -p 3002       # this game on :3002
+npx next dev -p 3002         # this game on :3002 (in PowerShell, `npm run dev -- -p 3002` loses the --)
 ```
 
 Then open [http://localhost:3000/playoffs](http://localhost:3000/playoffs). `.env.local` needs the dev
 database (never production), `APP_BASE_URL=http://localhost:3000`, the hub's `AUTH0_SECRET`, and
 `NEXT_PUBLIC_GAMES_ON_HUB=f1,playoffs`.
+
+**New season?** Follow [SEASON_SETUP.md](SEASON_SETUP.md). It covers creating the season, opening
+joining, loading games and spreads, syncing players, and how database migrations reach production.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

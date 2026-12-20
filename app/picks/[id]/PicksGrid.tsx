@@ -84,7 +84,7 @@ export default function PicksGrid({ participantId, seasonId, isOwner, lockTimes,
       // If no entries exist, initialize them
       if (data.length === 0) {
         console.log('Initializing roster entries for participantId:', participantId, 'seasonId:', seasonId);
-        await initializeRosterEntries(participantId, seasonId);
+        await initializeRosterEntries(participantId);
         const newData = await getRosterEntries(participantId, seasonId);
         console.log('After initialization, got:', newData.length, 'entries');
         setEntries(newData);
@@ -142,6 +142,7 @@ export default function PicksGrid({ participantId, seasonId, isOwner, lockTimes,
           player?.name ?? ''
         );
         console.log('Update result:', result);
+        if (!result.success) alert(result.error || 'Failed to save pick');
       }
       
       console.log('Reloading entries...');
@@ -172,7 +173,8 @@ export default function PicksGrid({ participantId, seasonId, isOwner, lockTimes,
       
       if (entry) {
         // No longer need to pass spread - it's stored in games table
-        await updateRosterEntry(entry.id, null, team, gameId, team);
+        const result = await updateRosterEntry(entry.id, null, team, gameId, team);
+        if (!result.success) alert(result.error || 'Failed to save team');
       }
       
       await loadEntries();

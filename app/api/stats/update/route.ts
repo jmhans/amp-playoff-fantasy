@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getActiveSeason } from '@/app/lib/seasons';
 import { db } from '@/app/lib/db';
 import { games, playerGameStats, rosterEntries, players, systemSettings } from '@/app/lib/db/schema';
 import { eq, and, inArray } from 'drizzle-orm';
@@ -73,7 +74,14 @@ function calculateTeamSpreadPoints(
 export async function POST(request: NextRequest) {
   const startTime = Date.now();
   try {
-    const { seasonId, week } = await request.json();
+    const body = await request.json();
+    const week = body.week;
+    // Admin tools send only the week; the cron and the standings refresh name the season.
+    const activeSeason = await getActiveSeason();
+    if (body.seasonId != null && body.seasonId !== activeSeason?.id) {
+      return NextResponse.json({ error: 'Past seasons are read-only' }, { status: 400 });
+    }
+    const seasonId: number | undefined = activeSeason?.id;
     
     if (!seasonId || !week) {
       return NextResponse.json({ error: 'Missing seasonId or week' }, { status: 400 });

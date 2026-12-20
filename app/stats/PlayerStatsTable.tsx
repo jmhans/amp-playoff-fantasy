@@ -40,7 +40,8 @@ export default function PlayerStatsTable({ playerStats, currentWeek, seasonId }:
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
 
   const handleWeekChange = (week: number) => {
-    router.push(`/stats?week=${week}`);
+    const season = searchParams.get('season');
+    router.push(`/stats?week=${week}${season ? `&season=${season}` : ''}`);
   };
 
   const handleSort = (field: SortField) => {

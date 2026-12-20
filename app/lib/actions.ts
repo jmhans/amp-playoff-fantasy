@@ -2,41 +2,41 @@
 
 import { db } from '@/app/lib/db';
 import { participants, rosterEntries, seasons, players, playerGameStats, games } from '@/app/lib/db/schema';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, sql as dsql } from 'drizzle-orm';
+import { auth0 } from '@/app/lib/auth0';
+import { isAdmin } from '@/app/lib/auth-utils';
+import { getActiveSeason, isJoinOpen, WEEKS } from '@/app/lib/seasons';
 
-export async function getOrCreateActiveSeason() {
-  try {
-    // Try to find an active season
-    const activeSeason = await db
-      .select()
-      .from(seasons)
-      .where(eq(seasons.isActive, true))
-      .limit(1);
-    
-    if (activeSeason.length > 0) {
-      return activeSeason[0];
-    }
-    
-    // No active season, create one for 2025
-    const newSeason = await db
-      .insert(seasons)
-      .values({
-        year: 2025,
-        name: '2025 Playoffs',
-        isActive: true,
-      })
-      .returning();
-    
-    return newSeason[0];
-  } catch (error) {
-    console.error('Failed to get or create active season:', error);
-    throw error;
-  }
+/** The logged-in user's Auth0 id and admin flag, read from the session cookie (never from the caller). */
+async function currentUser() {
+  const session = await auth0.getSession();
+  const user = session?.user;
+  return user ? { sub: user.sub as string, email: (user.email as string | undefined) ?? null, admin: isAdmin(user) } : null;
 }
 
-export async function getParticipants() {
+/**
+ * Who may change an entry's picks: its owner or an admin, and only while its season is active.
+ * Past seasons are read-only for everyone.
+ */
+async function authorizeEntryEdit(participantId: number) {
+  const user = await currentUser();
+  if (!user) return { ok: false as const, error: 'Please log in' };
+  const [row] = await db
+    .select({ participant: participants, seasonActive: seasons.isActive })
+    .from(participants)
+    .innerJoin(seasons, eq(participants.seasonId, seasons.id))
+    .where(eq(participants.id, participantId))
+    .limit(1);
+  if (!row) return { ok: false as const, error: 'Entry not found' };
+  if (!row.seasonActive) return { ok: false as const, error: 'Past seasons are read-only' };
+  if (row.participant.auth0Id !== user.sub && !user.admin) return { ok: false as const, error: 'Not your entry' };
+  return { ok: true as const, user, participant: row.participant };
+}
+
+/** Entries in one season. */
+export async function getParticipants(seasonId: number) {
   try {
-    return await db.select().from(participants);
+    return await db.select().from(participants).where(eq(participants.seasonId, seasonId));
   } catch (error) {
     console.error('Failed to fetch participants:', error);
     throw new Error('Failed to fetch participants');
@@ -58,54 +58,82 @@ export async function getParticipantById(id: number) {
   }
 }
 
-export async function getParticipantByAuth0Id(auth0Id: string) {
+/** The logged-in user's entries in the active season (for the nav bar). */
+export async function getMyActiveEntries(): Promise<{ id: number; name: string }[]> {
   try {
-    const result = await db
-      .select()
-      .from(participants)
-      .where(eq(participants.auth0Id, auth0Id))
-      .limit(1);
-    
-    return result[0] || null;
-  } catch (error) {
-    console.error('Failed to fetch participant:', error);
-    throw new Error('Failed to fetch participant');
-  }
-}
-
-export async function getParticipantsByAuth0Id(auth0Id: string) {
-  try {
+    const user = await currentUser();
+    const season = user && (await getActiveSeason());
+    if (!user || !season) return [];
     return await db
-      .select()
+      .select({ id: participants.id, name: participants.name })
       .from(participants)
-      .where(eq(participants.auth0Id, auth0Id));
+      .where(and(eq(participants.auth0Id, user.sub), eq(participants.seasonId, season.id)))
+      .orderBy(participants.id);
   } catch (error) {
-    console.error('Failed to fetch participants:', error);
+    console.error('Failed to fetch my entries:', error);
     return [];
   }
 }
 
-export async function claimParticipantAccount(participantId: number, auth0Id: string) {
+/**
+ * Join the active season with a new entry owned by the logged-in user. People may have several
+ * entries; joining closes when the first playoff game kicks off.
+ */
+export async function createEntry(name: string): Promise<{ success: true; id: number } | { success: false; error: string }> {
   try {
-    // Check if this specific participant is already claimed by someone
-    const participant = await db
-      .select()
+    const user = await currentUser();
+    if (!user) return { success: false, error: 'Please log in to join' };
+    const season = await getActiveSeason();
+    if (!season) return { success: false, error: 'There is no season open yet' };
+    if (!(await isJoinOpen(season))) return { success: false, error: `Joining ${season.name} closed at the first kickoff` };
+
+    const trimmed = name.trim().replace(/\s+/g, ' ');
+    if (trimmed.length < 2 || trimmed.length > 60) return { success: false, error: 'Entry names must be 2–60 characters' };
+
+    const [taken] = await db
+      .select({ id: participants.id })
       .from(participants)
+      .where(and(eq(participants.seasonId, season.id), dsql`LOWER(${participants.name}) = LOWER(${trimmed})`))
+      .limit(1);
+    if (taken) return { success: false, error: `There is already an entry called "${trimmed}" this season` };
+
+    const [created] = await db
+      .insert(participants)
+      .values({ seasonId: season.id, name: trimmed, auth0Id: user.sub })
+      .returning({ id: participants.id });
+    return { success: true, id: created.id };
+  } catch (error) {
+    console.error('Failed to create entry:', error);
+    return { success: false, error: 'Failed to create entry' };
+  }
+}
+
+/** Claim an unowned entry (one an admin added) in the active season for the logged-in user. */
+export async function claimParticipantAccount(participantId: number) {
+  try {
+    const user = await currentUser();
+    if (!user) return { success: false, error: 'Please log in' };
+
+    const [row] = await db
+      .select({ participant: participants, seasonActive: seasons.isActive })
+      .from(participants)
+      .innerJoin(seasons, eq(participants.seasonId, seasons.id))
       .where(eq(participants.id, participantId))
       .limit(1);
 
-    if (participant.length === 0) {
+    if (!row) {
       return { success: false, error: 'Participant not found' };
     }
-
-    if (participant[0].auth0Id) {
+    if (!row.seasonActive) {
+      return { success: false, error: 'Past seasons are read-only' };
+    }
+    if (row.participant.auth0Id) {
       return { success: false, error: 'This participant has already been claimed' };
     }
 
-    // Update the participant
     await db
       .update(participants)
-      .set({ auth0Id })
+      .set({ auth0Id: user.sub, updatedAt: new Date() })
       .where(eq(participants.id, participantId));
 
     return { success: true };
@@ -117,6 +145,9 @@ export async function claimParticipantAccount(participantId: number, auth0Id: st
 
 export async function toggleHidePicksUntilLock(participantId: number, hidePicksUntilLock: boolean) {
   try {
+    const auth = await authorizeEntryEdit(participantId);
+    if (!auth.ok) return { success: false, error: auth.error };
+
     await db
       .update(participants)
       .set({ hidePicksUntilLock })
@@ -226,11 +257,11 @@ export async function getEligiblePlayers(participantId: number, position: string
       return [];
     }
     
-    // Get all roster entries for this participant to check what's already used
+    // Players this entry has already used this season (each player once per season)
     const usedEntries = await db
       .select()
       .from(rosterEntries)
-      .where(eq(rosterEntries.participantId, participantId));
+      .where(and(eq(rosterEntries.participantId, participantId), eq(rosterEntries.seasonId, seasonId)));
     
     // Get player IDs that are already used
     const usedPlayerIds = usedEntries
@@ -314,13 +345,20 @@ export async function updateRosterEntry(
 ) {
   try {
     console.log('updateRosterEntry called:', { entryId, playerId, playerName, gameId, pickedTeam });
-    
-    // Get the entry to check if the week is locked
-    const existingEntry = await db
+
+    const [existingEntry] = await db
       .select()
       .from(rosterEntries)
       .where(eq(rosterEntries.id, entryId))
       .limit(1);
+    if (!existingEntry) return { success: false, error: 'Pick not found' };
+
+    // Owner or admin, active season only; once a week locks only an admin may change it
+    const auth = await authorizeEntryEdit(existingEntry.participantId);
+    if (!auth.ok) return { success: false, error: auth.error };
+    if (!auth.user.admin && (await isWeekLocked(existingEntry.seasonId, existingEntry.week))) {
+      return { success: false, error: 'This week is locked' };
+    }
 
     const result = await db
       .update(rosterEntries)
@@ -346,29 +384,39 @@ export async function updateRosterEntry(
   }
 }
 
-export async function initializeRosterEntries(participantId: number, seasonId?: number) {
+/** Creates an entry's empty pick slots in its own season (active seasons only; no-op if they exist). */
+export async function initializeRosterEntries(participantId: number) {
   try {
-    // Get or create active season if no seasonId provided
-    const season = seasonId 
-      ? { id: seasonId }
-      : await getOrCreateActiveSeason();
-    
-    const positions = ['QB', 'RB', 'WR', 'FLEX', 'TEAM'];
-    const weeks = [1, 2, 3, 5]; // Skip week 4 (Pro Bowl)
+    const [row] = await db
+      .select({ seasonId: participants.seasonId, seasonActive: seasons.isActive })
+      .from(participants)
+      .innerJoin(seasons, eq(participants.seasonId, seasons.id))
+      .where(eq(participants.id, participantId))
+      .limit(1);
+    if (!row) return { success: false, error: 'Entry not found' };
+    if (!row.seasonActive) return { success: false, error: 'Past seasons are read-only' };
 
-    for (const position of positions) {
-      for (const week of weeks) {
-        await db.insert(rosterEntries).values({
+    const [existing] = await db
+      .select({ id: rosterEntries.id })
+      .from(rosterEntries)
+      .where(and(eq(rosterEntries.participantId, participantId), eq(rosterEntries.seasonId, row.seasonId)))
+      .limit(1);
+    if (existing) return { success: true };
+
+    const positions = ['QB', 'RB', 'WR', 'FLEX', 'TEAM'];
+    await db.insert(rosterEntries).values(
+      positions.flatMap((position) =>
+        WEEKS.map((week) => ({
           participantId,
-          seasonId: season.id,
+          seasonId: row.seasonId,
           position,
           week,
           playerName: '',
           playerId: null,
           team: null,
-        });
-      }
-    }
+        })),
+      ),
+    );
 
     return { success: true };
   } catch (error) {
@@ -638,9 +686,11 @@ export async function getPickCompletionStatus(seasonId: number) {
       .groupBy(rosterEntries.participantId, rosterEntries.week);
     
     // Create a complete grid for all participants and weeks (skip week 4 - Pro Bowl)
-    const allParticipants = await db.select({ id: participants.id }).from(participants);
-    const WEEKS = [1, 2, 3, 5];
-    
+    const allParticipants = await db
+      .select({ id: participants.id })
+      .from(participants)
+      .where(eq(participants.seasonId, seasonId));
+
     const completeResult = [];
     for (const participant of allParticipants) {
       for (const week of WEEKS) {

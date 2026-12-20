@@ -2,62 +2,8 @@
 
 import { db } from '@/app/lib/db';
 import { players } from '@/app/lib/db/schema';
-import { eq } from 'drizzle-orm';
-import { fetchNFLPlayoffPlayers, type ESPNPlayer } from '@/app/lib/espn-api';
-import { revalidatePath } from 'next/cache';
-
-export async function syncPlayersFromESPN() {
-  try {
-    console.log('[Player Sync] Starting ESPN player sync (playoff teams only)...');
-    const espnPlayers = await fetchNFLPlayoffPlayers();
-    console.log(`[Player Sync] Fetched ${espnPlayers.length} playoff players from ESPN API`);
-    let syncedCount = 0;
-    
-    for (const espnPlayer of espnPlayers) {
-      try {
-        // Check if player already exists
-        const existing = await db
-          .select()
-          .from(players)
-          .where(eq(players.espnId, espnPlayer.id))
-          .limit(1);
-        
-        const playerData = {
-          espnId: espnPlayer.id,
-          name: espnPlayer.displayName,
-          position: espnPlayer.position?.abbreviation || 'UNK',
-          team: espnPlayer.team?.abbreviation || 'FA',
-          updatedAt: new Date(),
-        };
-        
-        if (existing.length > 0) {
-          // Update existing player
-          await db
-            .update(players)
-            .set(playerData)
-            .where(eq(players.id, existing[0].id));
-        } else {
-          // Insert new player
-          await db.insert(players).values(playerData);
-        }
-        
-        syncedCount++;
-        if (syncedCount % 50 === 0) {
-          console.log(`[Player Sync] Progress: ${syncedCount} players synced...`);
-        }
-      } catch (error) {
-        console.error(`Error syncing player ${espnPlayer.displayName}:`, error);
-      }
-    }
-    
-    console.log(`[Player Sync] Complete: ${syncedCount} players synced successfully`);
-    revalidatePath('/admin');
-    return { success: true, count: syncedCount };
-  } catch (error) {
-    console.error('Error syncing players:', error);
-    return { error: 'Failed to sync players from ESPN' };
-  }
-}
+import { and, eq, inArray, isNotNull, notInArray } from 'drizzle-orm';
+import { sessionIsAdmin } from '@/app/lib/require-admin';
 
 export async function searchPlayers(query: string) {
   try {
@@ -100,6 +46,9 @@ export async function getAllPlayers() {
  */
 export async function importPlayersFromTeams(teams: string[], positions: string[]) {
   const logs: string[] = [];
+  if (!(await sessionIsAdmin())) {
+    return { error: 'Admins only', logs: '' };
+  }
   
   try {
     logs.push(`Starting import for teams: ${teams.join(', ')}`);
@@ -194,7 +143,26 @@ export async function importPlayersFromTeams(teams: string[], positions: string[
             logs.push(`❌ Error importing ${espnPlayer.displayName}: ${error}`);
           }
         }
-        
+
+        // Anyone we still list on this team (in these positions) who isn't on its roster now has
+        // left it: mark them free agents so they can't be picked. Past picks and stats keep them.
+        const onRoster = playersToImport.map((p: any) => String(p.id));
+        const departed = await db
+          .update(players)
+          .set({ team: 'FA', updatedAt: new Date() })
+          .where(
+            and(
+              eq(players.team, teamAbbreviation),
+              inArray(players.position, positions),
+              isNotNull(players.espnId),
+              onRoster.length > 0 ? notInArray(players.espnId, onRoster) : undefined,
+            ),
+          )
+          .returning({ name: players.name });
+        if (departed.length > 0) {
+          logs.push(`${teamAbbreviation}: no longer on roster → FA: ${departed.map((d) => d.name).join(', ')}`);
+        }
+
         teamsProcessed++;
       } catch (error) {
         logs.push(`❌ Error processing team ${teamData.team.abbreviation}: ${error}`);

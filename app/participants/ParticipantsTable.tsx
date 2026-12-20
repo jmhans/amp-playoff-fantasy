@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { claimParticipantAccount } from '@/app/lib/actions';
 import { useRouter } from 'next/navigation';
 import { loginHref } from '@actfan/shared/paths';
@@ -33,13 +34,14 @@ interface LockTime {
 interface ParticipantsTableProps {
   participants: Participant[];
   userAuth0Id: string | null;
-  userHasClaimed: boolean;
+  /** Past season: no claiming. */
+  readOnly: boolean;
   scores: Score[];
   pickStatus: PickStatus[];
   lockTimes: LockTime[];
 }
 
-export default function ParticipantsTable({ participants, userAuth0Id, userHasClaimed, scores, pickStatus, lockTimes }: ParticipantsTableProps) {
+export default function ParticipantsTable({ participants, userAuth0Id, readOnly, scores, pickStatus, lockTimes }: ParticipantsTableProps) {
   const router = useRouter();
   const [claimingId, setClaimingId] = useState<number | null>(null);
   const [sortColumn, setSortColumn] = useState<'week1' | 'week2' | 'week3' | 'week5' | 'total'>('total');
@@ -122,7 +124,7 @@ export default function ParticipantsTable({ participants, userAuth0Id, userHasCl
     setClaimingId(participantId);
     
     try {
-      const result = await claimParticipantAccount(participantId, userAuth0Id);
+      const result = await claimParticipantAccount(participantId);
       
       if (result.success) {
         router.refresh();
@@ -184,7 +186,7 @@ export default function ParticipantsTable({ participants, userAuth0Id, userHasCl
                   </div>
                 </div>
                 <div className="flex items-center gap-2 ml-3">
-                  <a
+                  <Link
                     href={`/picks/${participant.id}`}
                     className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-blue-100 text-blue-600 hover:bg-blue-200 dark:bg-blue-900 dark:text-blue-300 dark:hover:bg-blue-800 transition-colors"
                     title="View Picks"
@@ -193,8 +195,8 @@ export default function ParticipantsTable({ participants, userAuth0Id, userHasCl
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                     </svg>
-                  </a>
-                  {!isClaimed && userAuth0Id && (
+                  </Link>
+                  {!isClaimed && userAuth0Id && !readOnly && (
                     <button
                       onClick={() => handleClaim(participant.id)}
                       disabled={claimingId === participant.id}
@@ -334,7 +336,7 @@ export default function ParticipantsTable({ participants, userAuth0Id, userHasCl
                       <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
                         Claimed
                       </span>
-                    ) : userAuth0Id ? (
+                    ) : userAuth0Id && !readOnly ? (
                       <button
                         onClick={() => handleClaim(participant.id)}
                         disabled={claimingId === participant.id}
@@ -344,17 +346,17 @@ export default function ParticipantsTable({ participants, userAuth0Id, userHasCl
                       </button>
                     ) : (
                       <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
-                        Available
+                        {readOnly ? 'Unclaimed' : 'Available'}
                       </span>
                     )}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm">
-                    <a
+                    <Link
                       href={`/picks/${participant.id}`}
                       className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
                     >
                       View Picks
-                    </a>
+                    </Link>
                   </td>
                 </tr>
               );

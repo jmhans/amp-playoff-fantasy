@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/playoffs/api/cron/update-stats",
-      "schedule": "0 6 * 1 6,0"
+      "schedule": "0 6 * 1,2 0,1,2"
     }
   ]
 }

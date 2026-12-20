@@ -1,21 +1,34 @@
-
-
-import { auth0 } from '@/app/lib/auth0';
-import { getParticipants, getAllParticipantsScores, getOrCreateActiveSeason, getRosterEntries } from '@/app/lib/actions';
-import { isAdmin } from '@/app/lib/auth-utils';
+import { getParticipants, getAllParticipantsScores, getRosterEntries, getWeekLockTimes } from '@/app/lib/actions';
+import { getActiveSeason, WEEK_NAMES } from '@/app/lib/seasons';
 import Image from 'next/image';
 
 export default async function WeeklyLineupPage() {
-	const session = await auth0.getSession();
-	const isLoggedIn = !!session?.user;
-	const userIsAdmin = isLoggedIn ? isAdmin(session.user) : false;
-	const participants = await getParticipants();
-	const season = await getOrCreateActiveSeason();
-	const scores = await getAllParticipantsScores(season.id);
+	const season = await getActiveSeason();
+	if (!season) {
+		return <p className="text-gray-600 dark:text-gray-400">No season has been set up yet.</p>;
+	}
 
-	// Determine current week (latest locked or 1)
-	// For simplicity, use week 1 for now; can enhance with lock logic
-	const currentWeek = 1;
+	// Current week = the latest week that has kicked off. Lineups stay hidden until then, so picks
+	// aren't visible before they lock.
+	const now = new Date();
+	const lockTimes = await getWeekLockTimes(season.id);
+	const lockedWeeks = lockTimes
+		.filter(lt => WEEK_NAMES[lt.week] !== undefined && lt.lockTime && new Date(lt.lockTime) <= now)
+		.map(lt => lt.week)
+		.sort((a, b) => a - b);
+	const currentWeek = lockedWeeks.at(-1);
+	if (currentWeek === undefined) {
+		return (
+			<p className="text-gray-600 dark:text-gray-400">
+				{season.name} lineups appear here once the first playoff game kicks off.
+			</p>
+		);
+	}
+
+	const [participants, scores] = await Promise.all([
+		getParticipants(season.id),
+		getAllParticipantsScores(season.id),
+	]);
 
 	// Fetch each participant's picks for the current week
 	const participantLineups = await Promise.all(participants.map(async (p) => {
@@ -24,7 +37,9 @@ export default async function WeeklyLineupPage() {
 		return {
 			participant: p,
 			entries: weekEntries,
-			totalPoints: scores.find(s => s.participantId === p.id)?.totalPoints || 0,
+			totalPoints: scores
+				.filter(s => s.participantId === p.id)
+				.reduce((sum, s) => sum + Number(s.totalPoints), 0),
 		};
 	}));
 
@@ -37,7 +52,7 @@ export default async function WeeklyLineupPage() {
 
 	return (
 		<div className="space-y-6">
-			<h2 className="text-2xl font-bold mb-4">Current Week Lineups</h2>
+			<h2 className="text-2xl font-bold mb-4">{season.name} · {WEEK_NAMES[currentWeek] ?? `Week ${currentWeek}`} Lineups</h2>
 			<table className="min-w-full border border-gray-300 rounded-lg overflow-hidden">
 				<thead>
 					<tr>
