@@ -34,12 +34,14 @@ export default function JoinPanel({ seasonName, isLoggedIn, returningNames, myEn
   };
 
   const deadlineText = deadline
-    ? `Joining closes at the first kickoff: ${new Date(deadline).toLocaleString(undefined, {
+    ? `Joining closes at the first kickoff: ${new Date(deadline).toLocaleString('en-US', {
+        timeZone: 'America/Chicago',
         weekday: 'short',
         month: 'short',
         day: 'numeric',
         hour: 'numeric',
         minute: '2-digit',
+        timeZoneName: 'short',
       })}.`
     : 'Joining closes at the first playoff kickoff.';
 

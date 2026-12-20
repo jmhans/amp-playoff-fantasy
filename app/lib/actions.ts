@@ -99,7 +99,7 @@ export async function createEntry(name: string): Promise<{ success: true; id: nu
 
     const [created] = await db
       .insert(participants)
-      .values({ seasonId: season.id, name: trimmed, email: user.email, auth0Id: user.sub })
+      .values({ seasonId: season.id, name: trimmed, auth0Id: user.sub })
       .returning({ id: participants.id });
     return { success: true, id: created.id };
   } catch (error) {

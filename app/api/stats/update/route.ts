@@ -77,7 +77,11 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const week = body.week;
     // Admin tools send only the week; the cron and the standings refresh name the season.
-    const seasonId: number | undefined = body.seasonId ?? (await getActiveSeason())?.id;
+    const activeSeason = await getActiveSeason();
+    if (body.seasonId != null && body.seasonId !== activeSeason?.id) {
+      return NextResponse.json({ error: 'Past seasons are read-only' }, { status: 400 });
+    }
+    const seasonId: number | undefined = activeSeason?.id;
     
     if (!seasonId || !week) {
       return NextResponse.json({ error: 'Missing seasonId or week' }, { status: 400 });

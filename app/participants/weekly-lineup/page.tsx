@@ -13,7 +13,7 @@ export default async function WeeklyLineupPage() {
 	const now = new Date();
 	const lockTimes = await getWeekLockTimes(season.id);
 	const lockedWeeks = lockTimes
-		.filter(lt => lt.lockTime && new Date(lt.lockTime) <= now)
+		.filter(lt => WEEK_NAMES[lt.week] !== undefined && lt.lockTime && new Date(lt.lockTime) <= now)
 		.map(lt => lt.week)
 		.sort((a, b) => a - b);
 	const currentWeek = lockedWeeks.at(-1);
