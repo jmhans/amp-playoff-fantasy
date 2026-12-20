@@ -32,6 +32,7 @@ export default async function PlayerStatsPage({ searchParams }: Props) {
       </div>
 
       <PlayerStatsTable
+        key={season.id}
         playerStats={playerStats}
         currentWeek={selectedWeek}
         seasonId={season.id}
