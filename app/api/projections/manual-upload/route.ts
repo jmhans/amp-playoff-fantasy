@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { sessionIsAdmin } from '@/app/lib/require-admin';
 import { db } from '@/app/lib/db';
 import { players } from '@/app/lib/db/schema';
 import { eq, or, and, sql } from 'drizzle-orm';
@@ -13,6 +14,9 @@ interface ProjectionInput {
 }
 
 export async function POST(request: NextRequest) {
+  if (!(await sessionIsAdmin())) {
+    return NextResponse.json({ error: 'Admins only' }, { status: 403 });
+  }
   try {
     const { data } = await request.json();
 

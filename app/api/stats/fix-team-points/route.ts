@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { sessionIsAdmin } from '@/app/lib/require-admin';
 import { getActiveSeason } from '@/app/lib/seasons';
 import { db } from '@/app/lib/db';
 import { games, rosterEntries } from '@/app/lib/db/schema';
@@ -6,6 +7,9 @@ import { eq, and, inArray } from 'drizzle-orm';
 
 // One-time fix to reset team fantasy points for non-final games
 export async function POST(request: NextRequest) {
+  if (!(await sessionIsAdmin())) {
+    return NextResponse.json({ error: 'Admins only' }, { status: 403 });
+  }
   try {
     const body = await request.json();
     const week = body.week;

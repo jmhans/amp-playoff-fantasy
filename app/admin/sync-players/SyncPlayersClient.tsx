@@ -1,8 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { lusitana } from '@/app/ui/fonts';
 import { importPlayersFromTeams } from '@/app/lib/player-actions';
 
 const NFL_TEAMS = [
@@ -81,29 +79,14 @@ export default function SyncPlayersPage({ playoffTeams = [] }: { playoffTeams?: 
   };
 
   return (
-    <main className="flex min-h-screen flex-col p-6 bg-white dark:bg-gray-900">
-      <Link
-        href="/admin"
-        className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-200 hover:bg-gray-300 transition-colors mb-4"
-      >
-        <svg className="h-6 w-6" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
-          <path d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-        </svg>
-      </Link>
-
-      <div className="flex h-20 shrink-0 items-end rounded-lg bg-blue-500 dark:bg-blue-600 p-4 md:h-32 mb-8">
-        <h1 className={`${lusitana.className} text-white text-3xl md:text-5xl`}>
-          Import NFL Players
-        </h1>
-      </div>
-
+    <div>
       <div className="max-w-4xl">
         {/* Instructions */}
         <div className="mb-6 rounded-lg bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 p-4">
           <h2 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">📋 Instructions</h2>
           <ul className="text-sm text-blue-900 dark:text-blue-100 space-y-1">
             <li>• Select the 14 playoff teams. Once Wild Card games are loaded under Manage Spreads, one click selects those 12; add the two #1 seeds (bye week) by hand</li>
-            <li>• Players no longer on a selected team's roster are marked FA, so they can't be picked</li>
+            <li>• Players no longer on a selected team&apos;s roster are marked FA, so they can&apos;t be picked</li>
             <li>• Choose which positions to import (QB, RB, WR, TE)</li>
             <li>• Click Import to fetch players from ESPN and save to database</li>
           </ul>
@@ -209,6 +192,6 @@ export default function SyncPlayersPage({ playoffTeams = [] }: { playoffTeams?: 
           </ul>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

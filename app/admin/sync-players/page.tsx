@@ -6,7 +6,7 @@ import { db } from '@/app/lib/db';
 import { games } from '@/app/lib/db/schema';
 import { getActiveSeason } from '@/app/lib/seasons';
 import SyncPlayersClient from './SyncPlayersClient';
-import HomeButton from '@/app/ui/home-button';
+import AdminHeader from '../AdminHeader';
 import { loginUrl } from '@actfan/shared/paths';
 
 export default async function SyncPlayersPage() {
@@ -32,11 +32,9 @@ export default async function SyncPlayersPage() {
   const playoffTeams = [...new Set(wildCard.flatMap((g) => [g.home, g.away]))].sort();
 
   return (
-    <>
-      <div className="p-6">
-        <HomeButton />
-      </div>
+    <main>
+      <AdminHeader title="Sync Players" description="Import QB/RB/WR/TE rosters from ESPN for the playoff teams." />
       <SyncPlayersClient playoffTeams={playoffTeams} />
-    </>
+    </main>
   );
 }

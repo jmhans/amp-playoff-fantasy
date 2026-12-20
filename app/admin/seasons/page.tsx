@@ -7,7 +7,7 @@ import { db } from '@/app/lib/db';
 import { games, participants, players } from '@/app/lib/db/schema';
 import { getAllSeasons, getJoinDeadline, WEEKS, WEEK_NAMES } from '@/app/lib/seasons';
 import { loginUrl } from '@actfan/shared/paths';
-import HomeButton from '@/app/ui/home-button';
+import AdminHeader from '../AdminHeader';
 import SeasonsAdmin from './SeasonsAdmin';
 
 export const dynamic = 'force-dynamic';
@@ -135,9 +135,8 @@ export default async function SeasonsPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col gap-8 p-6 bg-white dark:bg-gray-900">
-      <HomeButton />
-      <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Seasons</h1>
+    <main className="flex flex-col gap-8">
+      <AdminHeader title="Seasons" description="Start a new season, open joining, and track its setup." />
       {checklist}
       <SeasonsAdmin seasons={rows} suggestedYear={suggestedYear} />
     </main>

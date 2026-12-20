@@ -1,10 +1,9 @@
 import Link from 'next/link';
 import { auth0 } from '@/app/lib/auth0';
 import { redirect } from 'next/navigation';
-import { lusitana } from '@/app/ui/fonts';
 import { isAdmin } from '@/app/lib/auth-utils';
-import HomeButton from '@/app/ui/home-button';
 import { loginUrl } from '@actfan/shared/paths';
+import AdminHeader from './AdminHeader';
 
 export default async function AdminPage() {
   const session = await auth0.getSession();
@@ -17,22 +16,8 @@ export default async function AdminPage() {
 
   if (!userIsAdmin) {
     return (
-      <main className="flex min-h-screen flex-col p-6 bg-white dark:bg-gray-900">
-        <Link
-          href="/"
-          className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-200 hover:bg-gray-300 transition-colors mb-4"
-        >
-          <svg className="h-6 w-6" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
-            <path d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-          </svg>
-        </Link>
-
-        <div className="flex h-20 shrink-0 items-end rounded-lg bg-blue-500 dark:bg-blue-600 p-4 md:h-32 mb-8">
-          <h1 className={`${lusitana.className} text-white text-3xl md:text-5xl`}>
-            Admin Dashboard
-          </h1>
-        </div>
-
+      <main>
+        <AdminHeader title="Admin" back={false} />
         <div className="rounded-lg bg-red-50 dark:bg-red-900/20 p-6 text-center">
           <p className="text-red-800 dark:text-red-200 font-medium">Access Denied</p>
           <p className="mt-2 text-gray-600 dark:text-gray-400">You need admin privileges to access this page.</p>
@@ -42,14 +27,8 @@ export default async function AdminPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col p-6 bg-white dark:bg-gray-900">
-      <HomeButton />
-
-      <div className="flex h-20 shrink-0 items-end rounded-lg bg-blue-500 dark:bg-blue-600 p-4 md:h-32 mb-8">
-        <h1 className={`${lusitana.className} text-white text-3xl md:text-5xl`}>
-          Admin Dashboard
-        </h1>
-      </div>
+    <main>
+      <AdminHeader title="Admin" back={false} />
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {/* Seasons Card */}
